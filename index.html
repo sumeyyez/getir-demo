@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Getir – Tarif Konsepti (Demo)</title>
+<style>
+  :root{--mor:#5d3ebc;--mor2:#4c2fa8;--sari:#ffd300;--gri:#f5f5f7;--yazi:#191919;--acik:#697488;--yesil:#00a36c}
+  *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+  body{background:#e9e6f3;display:flex;justify-content:center;align-items:center;min-height:100vh;padding:20px}
+  .telefon{width:390px;height:800px;overflow:clip;background:#fff;border-radius:38px;overflow:hidden;position:relative;box-shadow:0 20px 60px rgba(60,30,140,.25);border:10px solid #111}
+  .ekran{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--gri);transition:transform .28s ease;transform:translateX(100%)}
+  .ekran.aktif{transform:none}
+  .ekran.arkada{transform:translateX(-25%)}
+  #anasayfa{transform:none;z-index:0}
+  .ekran:not(#anasayfa){z-index:1}
+  .ekran{isolation:isolate}
+  .ust{background:var(--mor);color:#fff;padding:14px 16px 12px;text-align:center;position:relative;flex-shrink:0}
+  .logo{color:var(--sari);font-weight:800;font-size:24px;letter-spacing:-.5px}
+  .demo-rozet{position:absolute;right:12px;top:16px;font-size:10px;background:rgba(255,255,255,.18);padding:3px 7px;border-radius:8px}
+  .bas{background:var(--mor);color:#fff;display:flex;align-items:center;padding:14px 12px;gap:10px;flex-shrink:0}
+  .geri{background:none;border:none;color:#fff;font-size:26px;line-height:1;cursor:pointer;width:32px}
+  .bas h3{font-size:16px;flex:1;text-align:center;margin-right:32px}
+  .adres{background:var(--sari);display:flex;justify-content:space-between;align-items:center;font-size:13px;flex-shrink:0}
+  .adres .sol{background:#fff;flex:1;padding:10px 14px;border-radius:0 14px 14px 0;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .adres .sol span{color:var(--acik);font-weight:400}
+  .adres .sag{padding:0 16px;color:var(--mor);font-weight:800;text-align:center;font-size:11px}
+  .adres .sag b{display:block;font-size:15px}
+  .kaydir{flex:1;overflow-y:auto;padding-bottom:100px}
+  /* Banner */
+  .banner-alan{padding:12px 12px 4px}
+  .banner{border-radius:16px;overflow:hidden;position:relative;height:170px;cursor:pointer;background:linear-gradient(135deg,#3b2417 0%,#6b4429 55%,#c89b6d 100%);color:#fff;display:flex;align-items:center;padding:20px;transition:transform .15s}
+  .banner:active{transform:scale(.98)}
+  .banner .metin{z-index:1;max-width:58%}
+  .banner small{background:var(--sari);color:var(--mor);font-weight:800;font-size:10px;padding:3px 8px;border-radius:6px;letter-spacing:.3px}
+  .banner h2{font-size:22px;line-height:1.15;margin:8px 0 6px}
+  .banner p{font-size:12px;opacity:.9}
+  .banner .btn{display:inline-block;margin-top:10px;background:#fff;color:var(--mor);font-weight:700;font-size:12px;padding:6px 12px;border-radius:10px}
+  .banner .gorselb{position:absolute;right:-10px;bottom:-10px;width:170px;height:170px;border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:96px;box-shadow:0 6px 20px rgba(0,0,0,.35)}
+  .banner .gorselb img{width:100%;height:100%;object-fit:cover}
+  .noktalar{display:flex;justify-content:center;gap:5px;padding:8px 0}
+  .noktalar{gap:6px}
+  .noktalar b{font-size:10px;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#e4def5;color:var(--mor);cursor:pointer;font-weight:700}
+  .noktalar b.bugun{outline:2px solid var(--sari)}
+  .noktalar b.aktif{background:var(--mor);color:#fff}
+  .noktalar b.gecmis{background:#eee;color:#bbb;cursor:default}
+  .noktalar b.gelecek{background:#fff7cc;color:var(--mor);border:1px dashed var(--mor)}
+  .gunipucu b{color:var(--mor)}
+  .tarifkart.gizem .tk-resim{background:linear-gradient(135deg,#3a1f8f,#5d3ebc 55%,#8e6ee6)!important;font-size:64px;color:var(--sari);font-weight:800}
+  .tarifkart.gizem{cursor:pointer}
+  .gunipucu{text-align:center;font-size:10px;color:var(--acik);padding-bottom:6px}
+  .tarifkart .tk-resim{position:relative}
+  .tarifkart .rozet-bugun{position:absolute;top:10px;left:10px;background:var(--sari);color:var(--mor);font-size:11px;font-weight:800;padding:4px 8px;border-radius:8px}
+  .noktalar i{width:6px;height:6px;border-radius:50%;background:#cfc8e6}
+  .noktalar i.aktif{background:var(--mor);width:16px;border-radius:4px}
+  /* Kategoriler */
+  .kategoriler{display:grid;grid-template-columns:repeat(4,1fr);gap:12px 8px;background:#fff;padding:14px 12px}
+  .kat{text-align:center;font-size:11px;color:var(--yazi);line-height:1.2;cursor:pointer}
+  .kat .ikon{width:64px;height:64px;margin:0 auto 6px;border-radius:14px;background:#f3f0fb;display:flex;align-items:center;justify-content:center;font-size:30px;border:1px solid #ece8f7;overflow:hidden;position:relative}
+  .kat .ikon img{width:100%;height:100%;object-fit:cover}
+  .kat:active .ikon{transform:scale(.95)}
+  .kat.yeni .ikon{border:2px solid var(--sari);overflow:visible}
+  .kat.yeni .ikon img{border-radius:12px}
+  .kat.yeni .ikon::after{content:"YENİ";position:absolute;top:-7px;right:-6px;background:var(--mor);color:#fff;font-size:8px;font-weight:800;padding:2px 5px;border-radius:6px}
+  /* Kategori sayfası */
+  .katsekme{display:flex;gap:6px;overflow-x:auto;background:var(--mor2);padding:0 8px;flex-shrink:0;scrollbar-width:none}
+  .katsekme::-webkit-scrollbar{display:none}
+  .katsekme div{white-space:nowrap;color:#d9d0f5;font-size:13px;font-weight:600;padding:11px 8px;border-bottom:3px solid transparent;cursor:pointer}
+  .katsekme div.aktif{color:#fff;border-color:var(--sari)}
+  .izgara{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 8px;padding:12px;background:#fff}
+  .kart{position:relative;font-size:12px}
+  .kart .resim{width:100%;aspect-ratio:1;border:1px solid #eee;border-radius:14px;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:40px;background:#fafafa}
+  .kart .resim img{width:100%;height:100%;object-fit:cover}
+  .kart .fiyat{color:var(--mor);font-weight:700;margin-top:6px;font-size:13px}
+  .kart .isim{color:var(--yazi);font-weight:600;line-height:1.25;margin-top:2px}
+  .kart .birim{color:var(--acik);font-size:11px;margin-top:2px}
+  .kart .adet{position:absolute;top:-6px;right:-6px}
+  /* Adet kontrolü */
+  .adet{display:flex;flex-direction:column;align-items:center;border:1px solid #eee;border-radius:10px;overflow:hidden;box-shadow:0 2px 6px rgba(93,62,188,.15);background:#fff}
+  .adet button{width:32px;height:30px;border:none;background:#fff;color:var(--mor);font-size:18px;font-weight:700;cursor:pointer}
+  .adet button:disabled{color:#ccc;cursor:default}
+  .adet span{width:32px;height:28px;background:var(--mor);color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+  .adet.bos span,.adet.bos .eksi{display:none}
+  /* Tarif */
+  .kapak{height:170px;background:linear-gradient(135deg,#3b2417,#8a5a36 60%,#d9b48c);display:flex;align-items:center;justify-content:center;font-size:88px;position:relative;overflow:hidden}
+  .kapak img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .kapak .etiketler{position:absolute;bottom:10px;left:12px;display:flex;gap:6px}
+  .kapak .etiketler span{background:rgba(255,255,255,.94);color:var(--yazi);font-size:11px;font-weight:600;padding:4px 8px;border-radius:8px}
+  .sekmeler{display:flex;background:#fff;border-bottom:1px solid #eee;position:sticky;top:0;z-index:2}
+  .sekme{flex:1;text-align:center;padding:13px 0;font-size:14px;font-weight:600;color:var(--acik);cursor:pointer;border-bottom:3px solid transparent}
+  .sekme.aktif{color:var(--mor);border-color:var(--mor)}
+  .icerik{display:none}.icerik.aktif{display:block}
+  .bilgi{background:#f3f0fb;margin:12px;padding:10px 12px;border-radius:12px;font-size:12px;color:var(--mor2);line-height:1.4}
+  .tumu{display:flex;justify-content:space-between;align-items:center;padding:4px 16px 8px;font-size:12px;color:var(--acik)}
+  .tumu button{background:none;border:1.5px solid var(--mor);color:var(--mor);font-weight:700;font-size:12px;padding:6px 10px;border-radius:10px;cursor:pointer}
+  .urun{background:#fff;margin:0 12px 8px;border-radius:14px;padding:10px;display:flex;align-items:center;gap:10px;border:1px solid #eee;transition:opacity .2s}
+  .urun.evde{opacity:.55}
+  .urun .gorsel{width:62px;height:62px;border-radius:12px;background:#f7f5fc;display:flex;align-items:center;justify-content:center;font-size:30px;flex-shrink:0;overflow:hidden}
+  .urun .gorsel img{width:100%;height:100%;object-fit:cover}
+  .urun .ad{flex:1;min-width:0}
+  .urun .ad b{display:block;font-size:13px;color:var(--yazi);margin-bottom:2px}
+  .urun .ad .gerek{font-size:11px;color:var(--acik)}
+  .urun .ad .fiyat{font-size:13px;color:var(--mor);font-weight:700;margin-top:4px}
+  .evdevar{display:flex;align-items:center;gap:4px;font-size:11px;color:var(--acik);margin-top:5px;cursor:pointer;user-select:none}
+  .evdevar input{accent-color:var(--yesil)}
+  .adim{background:#fff;margin:0 12px 8px;border-radius:14px;padding:12px;display:flex;gap:12px;border:1px solid #eee;font-size:13px;line-height:1.45;color:var(--yazi)}
+  .adim .no{width:26px;height:26px;border-radius:50%;background:var(--sari);color:var(--mor);font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:13px}
+  /* Tarif kartları */
+  .tarifkart{background:#fff;margin:12px;border-radius:16px;overflow:hidden;border:1px solid #eee;cursor:pointer}
+  .tarifkart .tk-resim{height:140px;background:linear-gradient(135deg,#3b2417,#c89b6d);display:flex;align-items:center;justify-content:center;font-size:60px;overflow:hidden}
+  .tarifkart .tk-resim img{width:100%;height:100%;object-fit:cover}
+  .tarifkart .tk-yazi{padding:10px 12px;font-size:12px;color:var(--acik)}
+  .tarifkart .tk-yazi b{display:block;color:var(--yazi);font-size:15px;margin-bottom:3px}
+  .tarifkart.yakinda{opacity:.6;cursor:default}
+  /* Sepet */
+  .sepet-satir{background:#fff;display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid #f0f0f0}
+  .sepet-satir .gorsel{width:54px;height:54px;border-radius:10px;border:1px solid #eee;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0}
+  .sepet-satir .gorsel img{width:100%;height:100%;object-fit:cover}
+  .sepet-satir .ad{flex:1;font-size:13px;font-weight:600}
+  .sepet-satir .ad div{color:var(--mor);margin-top:3px}
+  .yatay{display:flex;flex-direction:row}
+  .yatay span{width:30px}
+  .bos-sepet{text-align:center;padding:80px 20px;color:var(--acik);font-size:14px}
+  .bos-sepet div{font-size:60px;margin-bottom:10px}
+  .ozet{background:#fff;margin-top:10px;padding:12px 14px;font-size:13px}
+  .ozet p{display:flex;justify-content:space-between;padding:3px 0;color:var(--acik)}
+  .ozet p.top{color:var(--yazi);font-weight:700;font-size:15px;border-top:1px solid #eee;margin-top:6px;padding-top:8px}
+  /* Arama */
+  .ara-kutu{background:#fff;padding:10px 12px;flex-shrink:0}
+  .ara-kutu input{width:100%;border:2px solid var(--mor);border-radius:12px;padding:11px 12px;font-size:14px;outline:none}
+  /* Alt menü, sepet çubuğu */
+  .altmenu{position:absolute;bottom:0;left:0;right:0;height:64px;background:#fff;border-top:1px solid #eee;display:flex;justify-content:space-around;align-items:center;font-size:22px;color:#b9b2d4;z-index:5}
+  .altmenu span{cursor:pointer;width:50px;text-align:center}
+  .altmenu .aktif{color:var(--mor)}
+  .altmenu .orta{width:52px;height:52px;border-radius:50%;background:var(--mor);color:var(--sari);display:flex;align-items:center;justify-content:center;margin-top:-26px;border:4px solid #fff;font-weight:800;font-size:18px;position:relative}
+  .altmenu .orta i{position:absolute;top:-4px;right:-4px;background:var(--sari);color:var(--mor);font-style:normal;font-size:10px;font-weight:800;min-width:18px;height:18px;border-radius:9px;display:none;align-items:center;justify-content:center}
+  .sepet-bar{position:absolute;left:12px;right:12px;bottom:14px;background:var(--mor);color:#fff;border-radius:16px;display:flex;align-items:center;justify-content:space-between;padding:12px 14px;box-shadow:0 8px 24px rgba(93,62,188,.4);transform:translateY(140px);transition:transform .25s;z-index:6}
+  .sepet-bar.goster{transform:translateY(0)}
+  .sepet-bar.yukari{bottom:76px}
+  .sepet-bar .sol{font-size:12px;opacity:.9}
+  .sepet-bar .sol b{display:block;font-size:15px;opacity:1}
+  .sepet-bar .sag{background:var(--sari);color:var(--mor);font-weight:800;padding:9px 14px;border-radius:12px;font-size:13px;cursor:pointer;border:none}
+  .toast{position:absolute;top:70px;left:50%;transform:translateX(-50%) translateY(-20px);background:#1f1f1f;color:#fff;font-size:12px;padding:8px 14px;border-radius:20px;opacity:0;transition:all .25s;pointer-events:none;white-space:nowrap;z-index:20}
+  .toast.goster{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div class="telefon">
+
+  <!-- ANA SAYFA -->
+  <div class="ekran aktif" id="anasayfa">
+    <div class="ust"><span class="logo">getir</span><span class="demo-rozet">Konsept demo</span></div>
+    <div class="adres">
+      <div class="sol">Ev, <span>Topkapı, Merkezefendi Mah…</span></div>
+      <div class="sag">TVS<b>13 dk</b></div>
+    </div>
+    <div class="kaydir">
+      <div class="banner-alan">
+        <div class="banner" id="banner" onclick="tarifAc(gosterilen)"></div>
+        <div class="noktalar" id="gunler"></div>
+        <div class="gunipucu" id="sayac"></div>
+      </div>
+      <div class="kategoriler" id="katIzgara"></div>
+    </div>
+  </div>
+
+  <!-- KATEGORİ -->
+  <div class="ekran" id="kategori">
+    <div class="bas"><button class="geri" onclick="geri()">‹</button><h3>Ürünler</h3></div>
+    <div class="katsekme" id="katSekme"></div>
+    <div class="kaydir" id="katIcerik"></div>
+  </div>
+
+  <!-- TARİF -->
+  <div class="ekran" id="tarif">
+    <div class="bas"><button class="geri" onclick="geri()">‹</button><h3 id="tarifBaslik">Tarif</h3></div>
+    <div class="kaydir">
+      <div class="kapak" id="tarifKapak"></div>
+      <div class="sekmeler">
+        <div class="sekme aktif" data-hedef="malzemeler">🛒 Malzemeler</div>
+        <div class="sekme" data-hedef="hazirlanis">📖 Hazırlanışı</div>
+      </div>
+      <div class="icerik aktif" id="malzemeler">
+        <div class="bilgi">Evde olanları <b>“Evde var”</b> diye işaretle, sadece eksiklerini sepete ekle. 👇</div>
+        <div class="tumu"><span id="eksikSayac"></span><button onclick="eksikleriEkle()">Eksiklerin hepsini ekle</button></div>
+        <div id="urunListesi"></div>
+      </div>
+      <div class="icerik" id="hazirlanis"><div style="height:12px"></div><div id="adimlar"></div></div>
+    </div>
+  </div>
+
+  <!-- ARAMA -->
+  <div class="ekran" id="arama">
+    <div class="bas"><button class="geri" onclick="geri()">‹</button><h3>Arama</h3></div>
+    <div class="ara-kutu"><input id="araInput" placeholder="Ürün ara (örn. süt, muz, kahve)" oninput="aramaCiz()"></div>
+    <div class="kaydir" id="aramaSonuc"></div>
+  </div>
+
+  <!-- SEPET -->
+  <div class="ekran" id="sepet">
+    <div class="bas"><button class="geri" onclick="geri()">‹</button><h3>Sepetim</h3></div>
+    <div class="kaydir" id="sepetIcerik"></div>
+  </div>
+
+  <div class="altmenu" id="altmenu">
+    <span class="aktif" onclick="anaSayfa()">⌂</span>
+    <span onclick="git('arama')">⌕</span>
+    <span class="orta" onclick="git('sepet')">🛒<i id="rozet"></i></span>
+    <span onclick="toast('Demo: Profil')">☺</span>
+    <span onclick="toast('Demo: Kampanyalar')">🎁</span>
+  </div>
+
+  <div class="sepet-bar" id="sepetBar">
+    <div class="sol"><span id="sepetAdet">0 ürün</span><b id="sepetTutar">₺0,00</b></div>
+    <button class="sag" id="sepetBtn" onclick="git('sepet')">Sepete git ›</button>
+  </div>
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+/* ---------- VERİ (fiyatlar demo amaçlıdır) ---------- */
+const haftaSira=[1,2,3,4,5,6,0];
+const durum = g => { const a=haftaSira.indexOf(g), b=haftaSira.indexOf(bugunGun); return a<b?"gecmis":a>b?"gelecek":"bugun"; };
+function gunSec(g){
+  const d=durum(g);
+  if(d==="gelecek") toast(`${gunAd[g]} tarifi sürpriz! 👀 ${gunAd[g]} günü açılacak`);
+  else if(d==="gecmis") toast(`${gunAd[g]} tarifinin günü geçti ⏳`);
+}
+function sayacGuncelle(){
+  const s=new Date(), gece=new Date(s); gece.setHours(24,0,0,0);
+  const dk=Math.floor((gece-s)/60000), sa=Math.floor(dk/60);
+  const el=document.getElementById("sayac"); if(el) el.innerHTML=`Yarının sürpriz tarifi <b>${sa} sa ${dk%60} dk</b> sonra açılıyor 🔒`;
+}
+const kategoriler = [
+  {id:"tarif",   ad:"Tarifler",       emoji:"👩‍🍳", wiki:"Pancake", yeni:true},
+  {id:"meyve",   ad:"Meyve & Sebze",  emoji:"🍎", wiki:"Banana"},
+  {id:"su",      ad:"Su & İçecek",    emoji:"🥤", wiki:"Bottled water"},
+  {id:"sut",     ad:"Süt Ürünleri",   emoji:"🥛", wiki:"Milk"},
+  {id:"firin",   ad:"Fırından",       emoji:"🥐", wiki:"Simit"},
+  {id:"atis",    ad:"Atıştırmalık",   emoji:"🍫", wiki:"Chocolate bar"},
+  {id:"pasta",   ad:"Pastacılık",     emoji:"🧁", wiki:"Flour"},
+  {id:"kahve",   ad:"Kahve & Çay",    emoji:"☕", wiki:"Turkish coffee"},
+  {id:"kahvalti",ad:"Kahvaltılık",    emoji:"🧀", wiki:"Turkish breakfast"},
+  {id:"temel",   ad:"Temel Gıda",     emoji:"🍝", wiki:"Rice"},
+  {id:"temizlik",ad:"Temizlik",       emoji:"🧼", wiki:"Dishwashing liquid"},
+  {id:"evcil",   ad:"Evcil Hayvan",   emoji:"🐾", wiki:"Cat food"},
+];
+const urunler = [
+  // Meyve & Sebze
+  {id:"muz",ad:"Muz",birim:"1 kg",fiyat:69.90,kat:"meyve",emoji:"🍌",wiki:"Banana"},
+  {id:"elma",ad:"Elma Starking",birim:"1 kg",fiyat:39.90,kat:"meyve",emoji:"🍎",wiki:"Apple"},
+  {id:"domates",ad:"Domates",birim:"1 kg",fiyat:44.90,kat:"meyve",emoji:"🍅",wiki:"Tomato"},
+  {id:"salatalik",ad:"Salatalık",birim:"1 kg",fiyat:34.90,kat:"meyve",emoji:"🥒",wiki:"Cucumber"},
+  {id:"portakal",ad:"Portakal",birim:"1 kg",fiyat:29.90,kat:"meyve",emoji:"🍊",wiki:"Orange (fruit)"},
+  {id:"cilek",ad:"Çilek",birim:"500 g",fiyat:79.90,kat:"meyve",emoji:"🍓",wiki:"Strawberry"},
+  {id:"limon",ad:"Limon",birim:"1 kg",fiyat:36.90,kat:"meyve",emoji:"🍋",wiki:"Lemon"},
+  {id:"avokado",ad:"Avokado",birim:"1 adet",fiyat:34.50,kat:"meyve",emoji:"🥑",wiki:"Avocado"},
+  {id:"biber",ad:"Sivri Biber",birim:"500 g",fiyat:39.90,kat:"meyve",emoji:"🌶️",wiki:"Capsicum"},
+  {id:"sogan",ad:"Kuru Soğan",birim:"1 kg",fiyat:24.90,kat:"meyve",emoji:"🧅",wiki:"Onion"},
+  {id:"havuc",ad:"Havuç",birim:"1 kg",fiyat:22.90,kat:"meyve",emoji:"🥕",wiki:"Carrot"},
+  {id:"sarimsak",ad:"Sarımsak",birim:"250 g",fiyat:44.90,kat:"meyve",emoji:"🧄",wiki:"Garlic"},
+  {id:"maydanoz",ad:"Maydanoz",birim:"1 demet",fiyat:14.90,kat:"meyve",emoji:"🌿",wiki:"Parsley"},
+  {id:"marul",ad:"Marul",birim:"1 adet",fiyat:29.90,kat:"meyve",emoji:"🥬",wiki:"Lettuce"},
+  // Su & İçecek
+  {id:"su",ad:"Doğal Kaynak Suyu",birim:"1,5 L",fiyat:12.50,kat:"su",emoji:"💧",wiki:"Bottled water"},
+  {id:"soda",ad:"Maden Suyu",birim:"200 ml",fiyat:9.90,kat:"su",emoji:"🫧",wiki:"Carbonated water"},
+  {id:"psuyu",ad:"Portakal Suyu",birim:"1 L",fiyat:64.90,kat:"su",emoji:"🧃",wiki:"Orange juice"},
+  {id:"ayran",ad:"Ayran",birim:"1 L",fiyat:39.90,kat:"su",emoji:"🥛",wiki:"Ayran"},
+  {id:"kola",ad:"Kola",birim:"1 L",fiyat:44.90,kat:"su",emoji:"🥤",wiki:"Cola"},
+  {id:"limonata",ad:"Limonata",birim:"1 L",fiyat:49.90,kat:"su",emoji:"🍋",wiki:"Lemonade"},
+  // Süt Ürünleri
+  {id:"sut",ad:"Tam Yağlı Süt",birim:"1 L",fiyat:42.90,kat:"sut",emoji:"🥛",wiki:"Milk"},
+  {id:"yogurt",ad:"Yoğurt",birim:"1 kg",fiyat:74.90,kat:"sut",emoji:"🥣",wiki:"Yogurt"},
+  {id:"tereyag",ad:"Tereyağı",birim:"250 g",fiyat:149.90,kat:"sut",emoji:"🧈",wiki:"Butter"},
+  {id:"kefir",ad:"Kefir",birim:"1 L",fiyat:59.90,kat:"sut",emoji:"🥛",wiki:"Kefir"},
+  {id:"krema",ad:"Sıvı Krema",birim:"200 ml",fiyat:54.50,kat:"sut",emoji:"🥛",wiki:"Whipped cream"},
+  {id:"mascarpone",ad:"Mascarpone Peyniri",birim:"250 g",fiyat:189.90,kat:"sut",emoji:"🧀",wiki:"Mascarpone"},
+  // Fırından
+  {id:"simit",ad:"Simit",birim:"1 adet",fiyat:15.00,kat:"firin",emoji:"🥯",wiki:"Simit"},
+  {id:"kruvasan",ad:"Kruvasan",birim:"1 adet",fiyat:29.90,kat:"firin",emoji:"🥐",wiki:"Croissant"},
+  {id:"ekmek",ad:"Ekmek",birim:"220 g",fiyat:12.50,kat:"firin",emoji:"🍞",wiki:"Bread"},
+  {id:"pogaca",ad:"Peynirli Poğaça",birim:"1 adet",fiyat:19.90,kat:"firin",emoji:"🥟",wiki:"Pogača"},
+  {id:"bazlama",ad:"Bazlama",birim:"3'lü",fiyat:34.90,kat:"firin",emoji:"🫓",wiki:"Bazlama"},
+  // Atıştırmalık
+  {id:"cikolata",ad:"Sütlü Çikolata",birim:"80 g",fiyat:39.90,kat:"atis",emoji:"🍫",wiki:"Chocolate bar"},
+  {id:"cips",ad:"Patates Cipsi",birim:"150 g",fiyat:44.90,kat:"atis",emoji:"🥔",wiki:"Potato chip"},
+  {id:"lokum",ad:"Lokum",birim:"250 g",fiyat:89.90,kat:"atis",emoji:"🍬",wiki:"Turkish delight"},
+  {id:"findik",ad:"Kavrulmuş Fındık",birim:"150 g",fiyat:119.90,kat:"atis",emoji:"🌰",wiki:"Hazelnut"},
+  {id:"gofret",ad:"Gofret",birim:"40 g",fiyat:12.90,kat:"atis",emoji:"🍪",wiki:"Wafer"},
+  // Pastacılık
+  {id:"un",ad:"Buğday Unu",birim:"1 kg",fiyat:34.90,kat:"pasta",emoji:"🌾",wiki:"Flour"},
+  {id:"seker",ad:"Toz Şeker",birim:"1 kg",fiyat:44.90,kat:"pasta",emoji:"🍚",wiki:"Sugar"},
+  {id:"kakao",ad:"Kakao",birim:"100 g",fiyat:49.90,kat:"pasta",emoji:"🍫",wiki:"Cocoa solids"},
+  {id:"kedidili",ad:"Kedi Dili Bisküvi",birim:"200 g",fiyat:72.50,kat:"pasta",emoji:"🍪",wiki:"Ladyfinger (biscuit)"},
+  {id:"kabartma",ad:"Kabartma Tozu",birim:"10'lu",fiyat:24.90,kat:"pasta",emoji:"🧂",wiki:"Baking powder"},
+  {id:"vanilya",ad:"Vanilin",birim:"5'li",fiyat:19.90,kat:"pasta",emoji:"🌼",wiki:"Vanilla"},
+  // Kahve & Çay
+  {id:"granul",ad:"Granül Kahve",birim:"100 g",fiyat:129.90,kat:"kahve",emoji:"☕",wiki:"Instant coffee"},
+  {id:"turkkahve",ad:"Türk Kahvesi",birim:"100 g",fiyat:69.90,kat:"kahve",emoji:"☕",wiki:"Turkish coffee"},
+  {id:"cay",ad:"Siyah Çay",birim:"1 kg",fiyat:219.90,kat:"kahve",emoji:"🍵",wiki:"Turkish tea"},
+  {id:"yesilcay",ad:"Yeşil Çay",birim:"20'li",fiyat:59.90,kat:"kahve",emoji:"🍵",wiki:"Green tea"},
+  // Kahvaltılık
+  {id:"yumurta",ad:"Yumurta",birim:"10'lu",fiyat:89.95,kat:"kahvalti",emoji:"🥚",wiki:"Egg as food"},
+  {id:"peynir",ad:"Beyaz Peynir",birim:"500 g",fiyat:159.90,kat:"kahvalti",emoji:"🧀",wiki:"Beyaz peynir"},
+  {id:"zeytin",ad:"Siyah Zeytin",birim:"400 g",fiyat:99.90,kat:"kahvalti",emoji:"🫒",wiki:"Olive"},
+  {id:"bal",ad:"Süzme Çiçek Balı",birim:"460 g",fiyat:239.90,kat:"kahvalti",emoji:"🍯",wiki:"Honey"},
+  {id:"kaymak",ad:"Kaymak",birim:"200 g",fiyat:119.90,kat:"kahvalti",emoji:"🥛",wiki:"Kaymak"},
+  {id:"sucuk",ad:"Sucuk",birim:"250 g",fiyat:169.90,kat:"kahvalti",emoji:"🌭",wiki:"Sucuk"},
+  // Temel Gıda
+  {id:"pirinc",ad:"Baldo Pirinç",birim:"1 kg",fiyat:84.90,kat:"temel",emoji:"🍚",wiki:"Rice"},
+  {id:"makarna",ad:"Spagetti Makarna",birim:"500 g",fiyat:24.90,kat:"temel",emoji:"🍝",wiki:"Spaghetti"},
+  {id:"bulgur",ad:"Pilavlık Bulgur",birim:"1 kg",fiyat:44.90,kat:"temel",emoji:"🌾",wiki:"Bulgur"},
+  {id:"mercimek",ad:"Kırmızı Mercimek",birim:"1 kg",fiyat:59.90,kat:"temel",emoji:"🫘",wiki:"Lentil"},
+  {id:"salca",ad:"Domates Salçası",birim:"700 g",fiyat:69.90,kat:"temel",emoji:"🥫",wiki:"Tomato paste"},
+  {id:"pulbiber",ad:"Pul Biber",birim:"100 g",fiyat:34.90,kat:"temel",emoji:"🌶️",wiki:"Aleppo pepper"},
+  {id:"zeytinyagi",ad:"Zeytinyağı",birim:"1 L",fiyat:349.90,kat:"temel",emoji:"🫒",wiki:"Olive oil"},
+  // Temizlik
+  {id:"bulasik",ad:"Bulaşık Deterjanı",birim:"750 ml",fiyat:69.90,kat:"temizlik",emoji:"🧴",wiki:"Dishwashing liquid"},
+  {id:"camasir",ad:"Çamaşır Deterjanı",birim:"3 kg",fiyat:249.90,kat:"temizlik",emoji:"🧺",wiki:"Laundry detergent"},
+  {id:"tuvalet",ad:"Tuvalet Kağıdı",birim:"16'lı",fiyat:159.90,kat:"temizlik",emoji:"🧻",wiki:"Toilet paper"},
+  {id:"sunger",ad:"Bulaşık Süngeri",birim:"5'li",fiyat:29.90,kat:"temizlik",emoji:"🧽",wiki:"Sponge (tool)"},
+  // Evcil Hayvan
+  {id:"kedimama",ad:"Kedi Maması",birim:"1,5 kg",fiyat:289.90,kat:"evcil",emoji:"🐱",wiki:"Cat food"},
+  {id:"kopekmama",ad:"Köpek Maması",birim:"3 kg",fiyat:399.90,kat:"evcil",emoji:"🐶",wiki:"Dog food"},
+  {id:"kum",ad:"Kedi Kumu",birim:"10 L",fiyat:149.90,kat:"evcil",emoji:"🪣",wiki:"Litter box"},
+];
+const tarifler = [
+  {id:"tiramisu",ad:"Kolay ve leziz tiramisu",kisa:"Kolay Tiramisu",wiki:"Tiramisu",emoji:"🍰",renk:"#3b2417,#6b4429 55%,#c89b6d",
+   aciklama:"Fırın yok, 20 dk hazırlık. Malzemeler 13 dakikada kapında!",sure:"20 dk + 4 sa dolap",kisi:6,zorluk:"Kolay",
+   malzemeler:[["mascarpone","250 g"],["krema","200 ml"],["yumurta","3 sarısı"],["seker","80 g"],["kedidili","1 paket"],["granul","2 tatlı kaşığı"],["kakao","süslemek için"]],
+   adimlar:["Kahveyi 300 ml sıcak suda erit ve soğumaya bırak.","Yumurta sarılarını şekerle krem rengini alana kadar çırp, mascarponeyi ekleyip pürüzsüz olana dek karıştır.","Soğuk kremayı ayrı kapta kabarana kadar çırp, mascarponeli karışıma yavaşça katla.","Kedi dili bisküvileri kahveye 1–2 saniye batırıp kabın tabanına diz.","Üzerine kremanın yarısını yay, bir kat daha bisküvi + krema ile bitir.","En az 4 saat buzdolabında beklet, servis öncesi kakao ele. Afiyet olsun! 🍰"]},
+  {id:"menemen",ad:"Pazar kahvaltısına menemen",kisa:"Menemen",wiki:"Menemen (food)",emoji:"🍳",renk:"#8f1d1d,#c0392b 55%,#f39c6b",
+   aciklama:"Tek tavada 15 dakikalık klasik. Ekmeği bandırmaya hazır ol!",sure:"15 dk",kisi:2,zorluk:"Kolay",
+   malzemeler:[["yumurta","3 adet"],["domates","3 adet"],["biber","3 adet"],["tereyag","1 yemek kaşığı"],["pulbiber","isteğe göre"],["ekmek","yanına"]],
+   adimlar:["Biberleri ince ince doğra, tereyağında 3–4 dakika kavur.","Domatesleri rendele ya da küp doğra, biberlere ekleyip suyunu çekene kadar pişir.","Tuz ve pul biberi ekle.","Yumurtaları kır, çok karıştırmadan 1–2 dakika pişir.","Ocaktan al, sıcak ekmekle hemen servis et. 🍳"]},
+  {id:"corba",ad:"Kadife gibi mercimek çorbası",kisa:"Mercimek Çorbası",wiki:"Lentil soup",emoji:"🥣",renk:"#9a4a0f,#d35400 55%,#f5b041",
+   aciklama:"Kış gününün ilacı. 30 dakikada sıcacık bir tencere.",sure:"30 dk",kisi:4,zorluk:"Kolay",
+   malzemeler:[["mercimek","1 su bardağı"],["sogan","1 adet"],["havuc","1 adet"],["tereyag","2 yemek kaşığı"],["un","1 yemek kaşığı"],["salca","1 tatlı kaşığı"],["limon","servis için"]],
+   adimlar:["Soğan ve havucu doğrayıp tereyağında kavur.","Unu ve salçayı ekleyip 1 dakika daha kavur.","Yıkanmış mercimeği ve 6 su bardağı sıcak suyu ekle.","Mercimekler dağılana kadar 25 dakika pişir, tuzunu ayarla.","Blenderdan geçir, limonla servis et. 🥣"]},
+  {id:"pankek",ad:"Puf puf pankek",kisa:"Pankek",wiki:"Pancake",emoji:"🥞",renk:"#7a4b12,#c58b3a 55%,#f4d58d",
+   aciklama:"Hafta sonu kahvaltısının yıldızı. Üstüne bal gezdir!",sure:"20 dk",kisi:4,zorluk:"Kolay",
+   malzemeler:[["un","1,5 su bardağı"],["sut","1 su bardağı"],["yumurta","1 adet"],["seker","2 yemek kaşığı"],["kabartma","1 paket"],["tereyag","1 yemek kaşığı"],["bal","üzeri için"]],
+   adimlar:["Yumurta, süt, şeker ve eritilmiş tereyağını çırp.","Un ve kabartma tozunu eleyerek ekle, topaksız bir hamur yap.","Yapışmaz tavayı kısık ateşte ısıt.","Her pankek için bir kepçe hamur dök, üstü delik delik olunca çevir.","Üst üste diz, bal gezdirip servis et. 🥞"]},
+  {id:"spagetti",ad:"Domates soslu spagetti",kisa:"Domates Soslu Spagetti",wiki:"Spaghetti al pomodoro",emoji:"🍝",renk:"#7b1e1e,#b03a2e 55%,#f5b7b1",
+   aciklama:"Öğrenci dostu, 20 dakikalık İtalyan klasiği.",sure:"20 dk",kisi:3,zorluk:"Kolay",
+   malzemeler:[["makarna","1 paket"],["domates","4 adet"],["sarimsak","2 diş"],["zeytinyagi","3 yemek kaşığı"],["peynir","üzeri için"],["maydanoz","birkaç dal"]],
+   adimlar:["Makarnayı tuzlu suda paketteki süre kadar haşla.","Sarımsağı zeytinyağında kokusu çıkana kadar çevir.","Rendelenmiş domatesi ekleyip 10 dakika koyulaştır.","Süzülen makarnayı sosa ekleyip karıştır.","Üzerine peynir ve maydanoz serpip servis et. 🍝"]},
+  {id:"sutlac",ad:"Annemin sütlacı",kisa:"Sütlaç",wiki:"Rice pudding",emoji:"🍮",renk:"#8d6e63,#bcaaa4 55%,#f5efe6",
+   aciklama:"Hafif, sütlü, tam kıvamında. Tatlı krizine birebir.",sure:"40 dk + soğuma",kisi:6,zorluk:"Orta",
+   malzemeler:[["pirinc","yarım su bardağı"],["sut","1 litre"],["seker","1 su bardağı"],["un","2 yemek kaşığı"],["vanilya","1 paket"]],
+   adimlar:["Pirinci 1 su bardağı suyla yumuşayana kadar haşla.","Sütü ekleyip kaynamaya bırak.","Unu az sütle açıp tencereye ekle, sürekli karıştır.","Şekeri ekle, koyulaşana kadar 10 dakika pişir; vanilini ekle.","Kaselere paylaştır, soğuyunca buzdolabına kaldır. 🍮"]},
+  {id:"kofte",ad:"Mercimek köftesi",kisa:"Mercimek Köftesi",wiki:"Mercimek köftesi",emoji:"🥙",renk:"#7d5a1e,#c49a45 55%,#f1d79a",
+   aciklama:"Gün misafirliklerinin vazgeçilmezi, marula sar ye!",sure:"45 dk",kisi:6,zorluk:"Orta",
+   malzemeler:[["mercimek","1 su bardağı"],["bulgur","1,5 su bardağı"],["sogan","2 adet"],["salca","1 yemek kaşığı"],["zeytinyagi","yarım çay bardağı"],["maydanoz","1 demet"],["limon","1 adet"],["marul","servis için"]],
+   adimlar:["Mercimeği 3 su bardağı suyla yumuşayana kadar haşla.","Ocağı kapatıp bulguru ekle, kapağı kapalı 20 dakika demlendir.","Soğanı zeytinyağında kavur, salçayı ekle.","Hepsini maydanoz, limon ve baharatla yoğur.","Avucunda şekil verip marul yaprağıyla servis et. 🥙"]},
+];
+const T = Object.fromEntries(tarifler.map(t=>[t.id,t]));
+const gunAd = ["Pazar","Pazartesi","Salı","Çarşamba","Perşembe","Cuma","Cumartesi"];
+// Haftanın her günü farklı tarif (Pazar=menemen, Pazartesi=çorba ...)
+const gunTarif = ["menemen","corba","spagetti","tiramisu","kofte","sutlac","pankek"];
+const bugunGun = new Date().getDay();
+let gosterilenGun = bugunGun, gosterilen = gunTarif[bugunGun], aktifTarif = gosterilen;
+const U = Object.fromEntries(urunler.map(u=>[u.id,u]));
+
+/* ---------- DURUM ---------- */
+const sepet = {}; const evde = new Set(); const resim = {};
+let aktifKat = "meyve"; const yigin = ["anasayfa"];
+
+const tl = n => "₺" + n.toLocaleString("tr-TR",{minimumFractionDigits:2,maximumFractionDigits:2});
+const gorsel = (wiki, emoji) => resim[wiki]
+  ? `<img src="${resim[wiki]}" alt="" loading="lazy" onerror="this.outerHTML='${emoji}'">` : emoji;
+function adetKutu(id, yatay=false, kilit=false){
+  const a = sepet[id]||0;
+  return `<div class="adet ${a?'':'bos'} ${yatay?'yatay':''}">
+    ${yatay?`<button class="eksi" onclick="event.stopPropagation();degis('${id}',-1)">${a===1?'🗑':'−'}</button>`:''}
+    ${!yatay?`<button onclick="event.stopPropagation();degis('${id}',1)" ${kilit?'disabled':''}>+</button>`:''}
+    <span>${a}</span>
+    ${yatay?`<button onclick="event.stopPropagation();degis('${id}',1)">+</button>`:''}
+    ${!yatay?`<button class="eksi" onclick="event.stopPropagation();degis('${id}',-1)">${a===1?'🗑':'−'}</button>`:''}
+  </div>`;
+}
+const kart = u => `<div class="kart"><div class="resim">${gorsel(u.wiki,u.emoji)}</div>${adetKutu(u.id)}
+  <div class="fiyat">${tl(u.fiyat)}</div><div class="isim">${u.ad}</div><div class="birim">${u.birim}</div></div>`;
+
+/* ---------- ÇİZİM ---------- */
+function anaCiz(){
+  document.getElementById("katIzgara").innerHTML = kategoriler.map(k=>
+    `<div class="kat ${k.yeni?'yeni':''}" onclick="katAc('${k.id}')"><div class="ikon">${gorsel(k.wiki,k.emoji)}</div>${k.ad}</div>`).join("");
+  const t = T[gosterilen];
+  const bn = document.getElementById("banner");
+  bn.style.background = `linear-gradient(135deg,${t.renk})`;
+  bn.innerHTML = `<div class="metin"><small>BUGÜNÜN TARİFİ · ${gunAd[bugunGun].toLocaleUpperCase('tr')}</small>
+      <h2>${t.ad}</h2><p>${t.aciklama}</p><span class="btn">Tarife git →</span></div>
+    <div class="gorselb">${gorsel(t.wiki,t.emoji)}</div>`;
+  document.getElementById("gunler").innerHTML = haftaSira.map(g=>{ const d=durum(g);
+    const etiket = d==="gelecek" ? "?" : gunAd[g][0]+(g===4||g===6?gunAd[g][1]:"");
+    return `<b class="${d==='bugun'?'aktif bugun':d}" title="${gunAd[g]}" onclick="gunSec(${g})">${etiket}</b>`; }).join("");
+  sayacGuncelle();
+}
+function katCiz(){
+  document.getElementById("katSekme").innerHTML = kategoriler.map(k=>
+    `<div class="${k.id===aktifKat?'aktif':''}" onclick="katAc('${k.id}',true)">${k.ad}</div>`).join("");
+  const icerik = document.getElementById("katIcerik");
+  if(aktifKat==="tarif"){
+    const t=T[gunTarif[bugunGun]];
+    const gelecek=haftaSira.filter(g=>durum(g)==="gelecek");
+    icerik.innerHTML = `<div class="tarifkart" onclick="tarifAc('${t.id}')"><div class="tk-resim" style="background:linear-gradient(135deg,${t.renk})">${gorsel(t.wiki,t.emoji)}
+        <span class="rozet-bugun">⭐ Bugünün tarifi</span></div>
+        <div class="tk-yazi"><b>${t.ad}</b>${t.sure} · ${t.kisi} kişilik · ${t.malzemeler.length} malzeme</div></div>`
+      + gelecek.map((g,i)=>`<div class="tarifkart gizem" onclick="gunSec(${g})"><div class="tk-resim">?
+        <span class="rozet-bugun" style="background:#fff">🔒 ${i===0?'Yarın':gunAd[g]}</span></div>
+        <div class="tk-yazi"><b>Sürpriz tarif</b>${i===0?'Yarın':gunAd[g]+' günü'} açılıyor, takipte kal 👀</div></div>`).join("");
+  } else {
+    icerik.innerHTML = `<div class="izgara">${urunler.filter(u=>u.kat===aktifKat).map(kart).join("")}</div>`;
+  }
+  const ks=document.getElementById("katSekme"), sec=ks.querySelector(".aktif"); if(sec) ks.scrollLeft = sec.offsetLeft - ks.clientWidth/2 + sec.offsetWidth/2;
+}
+function tarifAc(id){ aktifTarif=id; tarifCiz();
+  document.querySelectorAll(".sekme").forEach((x,i)=>x.classList.toggle("aktif",i===0));
+  document.querySelectorAll(".icerik").forEach((x,i)=>x.classList.toggle("aktif",i===0));
+  git("tarif"); document.querySelector("#tarif .kaydir").scrollTop=0; }
+function tarifCiz(){
+  const t=T[aktifTarif];
+  document.getElementById("tarifBaslik").textContent=t.kisa;
+  const kp=document.getElementById("tarifKapak");
+  kp.style.background=`linear-gradient(135deg,${t.renk})`;
+  kp.innerHTML = gorsel(t.wiki,t.emoji)+`<div class="etiketler" style="z-index:1"><span>⏱ ${t.sure}</span><span>🍽 ${t.kisi} kişilik</span><span>⭐ ${t.zorluk}</span></div>`;
+  document.getElementById("adimlar").innerHTML = t.adimlar.map((a,i)=>`<div class="adim"><div class="no">${i+1}</div><div>${a}</div></div>`).join("");
+  const tarifMalzeme = t.malzemeler.map(([id,gerek])=>({id,gerek}));
+  document.getElementById("urunListesi").innerHTML = tarifMalzeme.map(m=>{
+    const u=U[m.id], e=evde.has(u.id);
+    return `<div class="urun ${e?'evde':''}">
+      <div class="gorsel">${gorsel(u.wiki,u.emoji)}</div>
+      <div class="ad"><b>${u.ad} ${u.birim}</b><div class="gerek">Tarifte: ${m.gerek}</div><div class="fiyat">${tl(u.fiyat)}</div>
+        <label class="evdevar"><input type="checkbox" ${e?'checked':''} onchange="evdeDegis('${u.id}',this.checked)"> Evde var</label></div>
+      ${adetKutu(u.id,false,e)}</div>`;
+  }).join("");
+  const eksik = tarifMalzeme.filter(m=>!evde.has(m.id)).length;
+  document.getElementById("eksikSayac").textContent = `${eksik} / ${tarifMalzeme.length} malzeme eksik`;
+}
+function aramaCiz(){
+  const q = document.getElementById("araInput").value.trim().toLocaleLowerCase("tr");
+  const kutu = document.getElementById("aramaSonuc");
+  if(!q){ kutu.innerHTML = `<div class="bos-sepet"><div>🔍</div>Aramak istediğin ürünü yaz</div>`; return; }
+  const sonuc = urunler.filter(u=>u.ad.toLocaleLowerCase("tr").includes(q));
+  kutu.innerHTML = sonuc.length ? `<div class="izgara">${sonuc.map(kart).join("")}</div>`
+    : `<div class="bos-sepet"><div>🤷‍♀️</div>“${q}” için ürün bulunamadı</div>`;
+}
+function sepetCiz(){
+  const ids = Object.keys(sepet); const kutu = document.getElementById("sepetIcerik");
+  if(!ids.length){ kutu.innerHTML = `<div class="bos-sepet"><div>🛒</div>Sepetin boş<br><br><span style="color:var(--mor);font-weight:700;cursor:pointer" onclick="anaSayfa()">Alışverişe başla</span></div>`; return; }
+  const ara = ids.reduce((s,id)=>s+sepet[id]*U[id].fiyat,0);
+  kutu.innerHTML = ids.map(id=>{const u=U[id];return `<div class="sepet-satir"><div class="gorsel">${gorsel(u.wiki,u.emoji)}</div>
+    <div class="ad">${u.ad} <span style="color:var(--acik);font-weight:400">${u.birim}</span><div>${tl(u.fiyat*sepet[id])}</div></div>${adetKutu(id,true)}</div>`}).join("")
+    + `<div class="ozet"><p><span>Ara toplam</span><span>${tl(ara)}</span></p><p><span>Getirme ücreti</span><span>${ara>=250?'Ücretsiz':tl(29.90)}</span></p>
+       <p class="top"><span>Toplam</span><span>${tl(ara + (ara>=250?0:29.90))}</span></p></div>`;
+}
+function barCiz(){
+  const adet = Object.values(sepet).reduce((s,x)=>s+x,0);
+  const tutar = Object.keys(sepet).reduce((s,id)=>s+sepet[id]*U[id].fiyat,0);
+  const ekran = yigin[yigin.length-1];
+  document.getElementById("sepetAdet").textContent = adet + " ürün";
+  document.getElementById("sepetTutar").textContent = tl(tutar);
+  const bar = document.getElementById("sepetBar");
+  bar.classList.toggle("goster", adet>0);
+  bar.classList.toggle("yukari", ekran==="anasayfa");
+  document.getElementById("sepetBtn").textContent = ekran==="sepet" ? "Siparişi ver ›" : "Sepete git ›";
+  document.getElementById("altmenu").style.display = ekran==="anasayfa" ? "flex" : "none";
+  const r = document.getElementById("rozet"); r.textContent = adet; r.style.display = adet ? "flex" : "none";
+}
+function hepsiniCiz(){ anaCiz(); katCiz(); tarifCiz(); aramaCiz(); sepetCiz(); barCiz(); }
+
+/* ---------- ETKİLEŞİM ---------- */
+function degis(id,d){
+  sepet[id]=(sepet[id]||0)+d; if(sepet[id]<=0) delete sepet[id];
+  if(d>0) toast("Sepete eklendi ✓");
+  katCiz(); tarifCiz(); aramaCiz(); sepetCiz(); barCiz();
+}
+function evdeDegis(id,v){ if(v){evde.add(id); delete sepet[id];} else evde.delete(id); tarifCiz(); sepetCiz(); barCiz(); katCiz(); }
+function eksikleriEkle(){
+  let n=0; T[aktifTarif].malzemeler.forEach(([id])=>{ if(!evde.has(id) && !sepet[id]){ sepet[id]=1; n++; } });
+  toast(n ? `${n} eksik malzeme sepete eklendi ✓` : "Eksikler zaten sepette 👍");
+  tarifCiz(); katCiz(); sepetCiz(); barCiz();
+}
+function git(ekran){
+  if(ekran==="sepet" && yigin[yigin.length-1]==="sepet"){ siparisVer(); return; }
+  const onceki = document.getElementById(yigin[yigin.length-1]);
+  onceki.classList.add("arkada");
+  yigin.push(ekran);
+  const el = document.getElementById(ekran); el.classList.remove("arkada"); el.classList.add("aktif");
+  if(ekran==="arama") setTimeout(()=>document.getElementById("araInput").focus(),300);
+  barCiz();
+}
+function geri(){
+  if(yigin.length<2) return;
+  const cik = document.getElementById(yigin.pop()); cik.classList.remove("aktif");
+  const don = document.getElementById(yigin[yigin.length-1]); don.classList.remove("arkada"); don.classList.add("aktif");
+  barCiz();
+}
+function anaSayfa(){ while(yigin.length>1) geri(); }
+function katAc(id, ayniEkran){
+  aktifKat=id; katCiz();
+  if(!ayniEkran) git("kategori");
+}
+function siparisVer(){
+  Object.keys(sepet).forEach(k=>delete sepet[k]);
+  toast("Siparişin alındı! 🛵 13 dk içinde kapında (demo)");
+  sepetCiz(); tarifCiz(); katCiz(); barCiz();
+  setTimeout(anaSayfa, 900);
+}
+document.querySelectorAll(".sekme").forEach(s=>s.onclick=()=>{
+  document.querySelectorAll(".sekme").forEach(x=>x.classList.remove("aktif"));
+  document.querySelectorAll(".icerik").forEach(x=>x.classList.remove("aktif"));
+  s.classList.add("aktif"); document.getElementById(s.dataset.hedef).classList.add("aktif");
+});
+let tz; function toast(m){ const t=document.getElementById("toast"); t.textContent=m; t.classList.add("goster"); clearTimeout(tz); tz=setTimeout(()=>t.classList.remove("goster"),1600); }
+
+/* ---------- GERÇEK FOTOĞRAFLAR (Wikipedia / Wikimedia Commons) ---------- */
+async function resimleriYukle(){
+  const basliklar = [...new Set([...urunler.map(u=>u.wiki), ...kategoriler.map(k=>k.wiki), ...tarifler.map(t=>t.wiki)])];
+  for(let i=0;i<basliklar.length;i+=40){
+    const parca = basliklar.slice(i,i+40);
+    const url = "https://en.wikipedia.org/w/api.php?action=query&prop=pageimages&piprop=thumbnail&pithumbsize=320&redirects=1&format=json&origin=*&titles="
+      + encodeURIComponent(parca.join("|"));
+    try{
+      const q = (await (await fetch(url)).json()).query || {};
+      const harita = {}, takma = {};
+      Object.values(q.pages||{}).forEach(p=>{ if(p.thumbnail) harita[p.title]=p.thumbnail.source; });
+      (q.normalized||[]).forEach(n=>takma[n.from]=n.to);
+      (q.redirects||[]).forEach(r=>takma[r.from]=r.to);
+      parca.forEach(t=>{ let x=t, g=0; while(takma[x] && g++<5) x=takma[x]; if(harita[x]) resim[t]=harita[x]; });
+    }catch(e){ /* internet yoksa emoji kalır */ }
+  }
+  hepsiniCiz();
+}
+hepsiniCiz();
+resimleriYukle();
+setInterval(sayacGuncelle,30000);
+</script>
+</body>
+</html>
