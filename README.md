@@ -2,7 +2,7 @@
 
 A UI concept exploring what a **"Recipe of the Day"** feature could look like inside the Getir app.
 
-**Live demo:** https://sumeyyez.github.io/getir-tarif-demo/
+**Live demo:** https://sumeyyez.github.io/getir-demo/
 
 ## Features
 - A **"Recipe of the Day"** banner on the home screen that changes every day
